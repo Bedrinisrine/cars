@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  AGENCY_ADMIN
+  CUSTOMER
+}
+
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  password     String
+  role         Role          @default(CUSTOMER)
+  agencyId     String?
+  agency       Agency?       @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+  googleId     String?       @unique
+  authProvider AuthProvider  @default(LOCAL)
+  createdAt    DateTime      @default(now())
+  bookings     Booking[]
+}
+
+model Agency {
+  id          String   @id @default(cuid())
+  name        String
+  logo        String?
+  description String?   @db.Text
+  phone       String?
+  email       String?
+  address     String?
+  website     String?
+  createdAt   DateTime @default(now())
+  users       User[]
+  cars        Car[]
+}
+
+model Car {
+  id          String    @id @default(cuid())
+  title       String
+  brand       String
+  model       String
+  year        Int
+  pricePerDay Float
+  location    String
+  description String?   @db.Text
+  agencyId    String
+  agency      Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  images      CarImage[]
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+
+  @@index([agencyId])
+  @@index([brand, year, pricePerDay, location])
+}
+
+model CarImage {
+  id     String @id @default(cuid())
+  url    String
+  carId  String
+  car    Car    @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@index([carId])
+}
+
+model Booking {
+  id         String   @id @default(cuid())
+  carId      String
+  car        Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startDate  DateTime
+  endDate    DateTime
+  totalPrice Float
+  status     String   @default("PENDING")
+  createdAt  DateTime @default(now())
+
+  @@index([carId])
+  @@index([userId])
+}
+
+model AgencyApplication {
+  id          String   @id @default(cuid())
+  agencyName  String
+  contactName String
+  email       String
+  phone       String
+  city        String
+  website     String?
+  fleetSize   String?
+  message     String?
+  createdAt   DateTime @default(now())
+}
