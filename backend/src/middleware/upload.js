@@ -6,7 +6,10 @@ import fs from 'fs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const uploadDir = process.env.UPLOAD_DIR || path.join(__dirname, '../../uploads');
+const isVercel = Boolean(process.env.VERCEL);
+const uploadDir =
+  process.env.UPLOAD_DIR ||
+  (isVercel ? '/tmp/uploads' : path.join(__dirname, '../../uploads'));
 const carImagesDir = path.join(uploadDir, 'cars');
 
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });

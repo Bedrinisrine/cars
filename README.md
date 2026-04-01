@@ -83,7 +83,25 @@ Then open **http://localhost:3000**.
 
 ## Deploy (production)
 
-See **[DEPLOY.md](./DEPLOY.md)** for hosting the API and static frontend, including `VITE_API_URL` and database setup.
+See **[DEPLOY.md](./DEPLOY.md)** for general hosting, `VITE_API_URL`, and database setup.
+
+### Vercel (frontend + API in one project)
+
+Import the GitHub repo and keep **Root Directory** as the repository root (`.`). The root **`vercel.json`** builds the Vite app and deploys the Express API as a serverless function (`api/index.js`).
+
+**Environment variables** (Vercel → Project → Settings → Environment Variables):
+
+| Variable | Notes |
+|----------|--------|
+| `DATABASE_URL` | MySQL URL (use a serverless-friendly pooler if possible) |
+| `JWT_SECRET` | Long random string |
+| `GOOGLE_CLIENT_ID` | Backend Google OAuth (optional) |
+| `VITE_GOOGLE_CLIENT_ID` | Same client ID for the **frontend build** (optional) |
+| `UPLOAD_DIR` | Optional; defaults to `/tmp/uploads` on Vercel |
+
+Do **not** set `VITE_API_URL` when the same deployment serves both UI and API (same origin). Set it only if the frontend is hosted separately.
+
+After changing Prisma `binaryTargets`, run `npx prisma generate` in `backend` locally and commit, or rely on the Vercel install command.
 
 ## Default admin (after seed)
 
